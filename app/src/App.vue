@@ -1,11 +1,51 @@
-<script setup></script>
+<script setup>
+import { computed, ref } from "vue";
+import StartScreen from "./components/StartScreen.vue";
+import { initial, room } from "./store.js";
+
+const screen = ref("start");
+const steps = [
+  { id: "lobby", n: 1, label: "Lobby" },
+  { id: "fragen", n: 2, label: "Fragen" },
+  { id: "abstimmen", n: 3, label: "Abstimmen" },
+  { id: "ergebnis", n: 4, label: "Ergebnis" },
+];
+const currentStep = computed(() =>
+  screen.value === "start" ? 0 : steps.find((step) => step.id === screen.value)?.n ?? 0,
+);
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
-</template>
+  <nav class="nav">
+    <a class="brand" href="#start" @click.prevent="screen = 'start'">
+      <span class="mark"><i class="ti ti-device-gamepad-2"></i></span>SquadPick
+    </a>
+    <div
+      class="steps"
+      :style="{ visibility: currentStep ? 'visible' : 'hidden' }"
+    >
+      <template v-for="s in steps" :key="s.id">
+        <span :class="{ done: s.n < currentStep, now: s.n === currentStep }">
+          <b>{{ s.n }}</b>{{ s.label }}
+        </span>
+        <span v-if="s.n < steps.length" class="sep"></span>
+      </template>
+    </div>
+    <div class="navright" v-if="currentStep">
+      <span class="roompill"><i class="ti ti-door"></i>{{ room.round }}</span>
+      <span class="avatar sm me">{{ initial(room.me) }}</span>
+    </div>
+    <div class="navright" v-else>
+      <i class="ti ti-lock-open"></i>Kein Account nötig
+    </div>
+  </nav>
 
-<style scoped></style>
+  <StartScreen v-if="screen === 'start'" @create="screen = 'lobby'" />
+  <section v-else class="screen">
+    <div class="wrap">
+      <h1>{{ screen }}</h1>
+      <p class="lead">Kommt im nächsten Schritt.</p>
+      <button class="btn" @click="screen = 'start'">Zurück zum Start</button>
+    </div>
+  </section>
+</template>
