@@ -1,11 +1,13 @@
 <script setup>
-import { computed, onMounted, onUnmounted, reactive } from "vue";
+import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
 import { answers, avatarClass, initial, room, showToast } from "../store.js";
 import { cover, findGame, picks, priceText } from "../data.js";
+import GameSearch from "./GameSearch.vue";
 import PersonCard from "./PersonCard.vue";
 import QuestionCard from "./QuestionCard.vue";
 
 const emit = defineEmits(["back", "next"]);
+const search = ref(null);
 
 const modes = [
   {
@@ -76,6 +78,10 @@ function removePick(pick) {
     picks.splice(index, 1);
     showToast(`${pick.name} ist raus aus der Auswahl.`);
   }
+}
+
+function focusSearch() {
+  search.value?.focus();
 }
 
 function genreStatus(name) {
@@ -198,9 +204,13 @@ onUnmounted(() => {
               <template #lead>
                 Alle Vorschläge kommen gleichwertig in die Auswahl. Das ist freiwillig.
               </template>
+              <GameSearch ref="search" />
               <ul class="games">
                 <li class="empty" v-if="!picks.some((pick) => pick.by === 'me')">
                   <i class="ti ti-bulb"></i>Du hast noch nichts vorgeschlagen. Das ist freiwillig.
+                  <button class="btn ghost" @click="focusSearch">
+                    <i class="ti ti-search"></i>Jetzt suchen
+                  </button>
                 </li>
                 <li v-for="pick in picks" :key="pick.name">
                   <span class="thumb">
