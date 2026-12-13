@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { avatarClass, initial, MAX, MIN, room, showToast } from "../store.js";
+import { MAX, MIN, room, showToast } from "../store.js";
+import PersonCard from "./PersonCard.vue";
 
 const emit = defineEmits(["next", "close"]);
 
@@ -92,20 +93,14 @@ onUnmounted(() => {
           <div class="card" style="margin-top: 24px">
             <h2>Wer ist dabei? <span class="small" style="font-weight: 500">{{ count }} von {{ MAX }}</span></h2>
             <div class="people">
-              <div class="person">
-                <span class="avatar lg me">{{ initial(room.me) }}</span>
-                <strong>{{ room.me }}</strong>
-                <span class="status"><span class="dot"></span>Host</span>
-              </div>
-              <div class="person join" v-for="friend in joinedFriends" :key="friend">
-                <span class="avatar lg" :class="avatarClass(friend)">{{ initial(friend) }}</span>
-                <strong>{{ friend }}</strong>
-                <span class="status"><span class="dot"></span>bereit</span>
-              </div>
-              <div class="person empty" v-for="i in freeSlots" :key="'free-' + i">
-                <span class="avatar lg"><i class="ti ti-user"></i></span>
-                Platz frei
-              </div>
+              <PersonCard :name="room.me" status="Host" host />
+              <PersonCard
+                v-for="friend in joinedFriends"
+                :key="friend"
+                :name="friend"
+                status="bereit"
+              />
+              <PersonCard v-for="i in freeSlots" :key="'free-' + i" empty />
             </div>
           </div>
         </div>

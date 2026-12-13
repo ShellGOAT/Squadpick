@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import AppToast from "./components/AppToast.vue";
+import FragenScreen from "./components/FragenScreen.vue";
 import LobbyScreen from "./components/LobbyScreen.vue";
 import StartScreen from "./components/StartScreen.vue";
 import { initial, room } from "./store.js";
@@ -47,6 +48,11 @@ const currentStep = computed(() =>
     v-else-if="screen === 'lobby'"
     @next="screen = 'fragen'"
     @close="screen = 'start'"
+  />
+  <FragenScreen
+    v-else-if="screen === 'fragen'"
+    @back="screen = 'lobby'"
+    @next="screen = 'abstimmen'"
   />
   <section v-else class="screen">
     <div class="wrap">

@@ -5,6 +5,13 @@ export const room = reactive({
   round: "Freitagabend",
   friends: ["Lena", "Max", "Kai"],
   joined: 0,
+  left: [],
+});
+
+export const answers = reactive({
+  mode: "koop",
+  genres: { Survival: "yes", Horror: "no" },
+  priceIndex: 2,
 });
 
 export const MIN = 4;
