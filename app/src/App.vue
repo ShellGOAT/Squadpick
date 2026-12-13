@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
+import AppToast from "./components/AppToast.vue";
+import LobbyScreen from "./components/LobbyScreen.vue";
 import StartScreen from "./components/StartScreen.vue";
 import { initial, room } from "./store.js";
 
@@ -41,6 +43,11 @@ const currentStep = computed(() =>
   </nav>
 
   <StartScreen v-if="screen === 'start'" @create="screen = 'lobby'" />
+  <LobbyScreen
+    v-else-if="screen === 'lobby'"
+    @next="screen = 'fragen'"
+    @close="screen = 'start'"
+  />
   <section v-else class="screen">
     <div class="wrap">
       <h1>{{ screen }}</h1>
@@ -48,4 +55,5 @@ const currentStep = computed(() =>
       <button class="btn" @click="screen = 'start'">Zurück zum Start</button>
     </div>
   </section>
+  <AppToast />
 </template>

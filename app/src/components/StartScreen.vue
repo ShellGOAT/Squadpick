@@ -20,6 +20,7 @@ function createRoom() {
 
   room.me = trimmedName;
   room.round = roundName.value.trim() || "Freitagabend";
+  room.joined = 0;
   emit("create");
 }
 
