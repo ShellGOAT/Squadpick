@@ -4,9 +4,11 @@ import { useStorage } from "@vueuse/core";
 import { useForm } from "vee-validate";
 import { z } from "zod";
 import { useRoomStore } from "../stores/room.js";
+import { useVoteStore } from "../stores/vote.js";
 
 const emit = defineEmits(["create"]);
 const room = useRoomStore();
+const vote = useVoteStore();
 
 const storedName = useStorage("squadpick-name", "");
 const nameInput = ref(null);
@@ -52,6 +54,7 @@ const submitRoom = handleSubmit(
   (values) => {
     storedName.value = values.name;
     room.createRoom(values.name, values.round || "Freitagabend");
+    vote.resetVotes();
     emit("create");
   },
   ({ errors: submitErrors }) => {

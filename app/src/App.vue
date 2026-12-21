@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref } from "vue";
+import AbstimmenScreen from "./components/AbstimmenScreen.vue";
 import AppToast from "./components/AppToast.vue";
+import ErgebnisScreen from "./components/ErgebnisScreen.vue";
 import FragenScreen from "./components/FragenScreen.vue";
 import LobbyScreen from "./components/LobbyScreen.vue";
 import StartScreen from "./components/StartScreen.vue";
@@ -53,12 +55,16 @@ const currentStep = computed(() =>
     @back="screen = 'lobby'"
     @next="screen = 'abstimmen'"
   />
-  <section v-else class="screen">
-    <div class="wrap">
-      <h1>{{ screen }}</h1>
-      <p class="lead">Kommt im nächsten Schritt.</p>
-      <button class="btn" @click="screen = 'start'">Zurück zum Start</button>
-    </div>
-  </section>
+  <AbstimmenScreen
+    v-else-if="screen === 'abstimmen'"
+    @next="screen = 'ergebnis'"
+    @back="screen = 'fragen'"
+    @close="screen = 'lobby'"
+  />
+  <ErgebnisScreen
+    v-else-if="screen === 'ergebnis'"
+    @revote="screen = 'abstimmen'"
+    @restart="screen = 'start'"
+  />
   <AppToast />
 </template>
