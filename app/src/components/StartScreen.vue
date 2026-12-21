@@ -1,28 +1,63 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { nextTick, onMounted, ref } from "vue";
 import { useStorage } from "@vueuse/core";
+import { useForm } from "vee-validate";
+import { z } from "zod";
 import { useRoomStore } from "../stores/room.js";
 
 const emit = defineEmits(["create"]);
 const room = useRoomStore();
 
-const name = useStorage("squadpick-name", "");
-const roundName = ref("Freitagabend");
-const nameError = ref(false);
+const storedName = useStorage("squadpick-name", "");
 const nameInput = ref(null);
 
-function createRoom() {
-  const trimmedName = name.value.trim();
+const formSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Bitte gib deinen Namen ein.")
+    .max(20, "Der Name darf höchstens 20 Zeichen lang sein."),
+  round: z
+    .string()
+    .trim()
+    .max(30, "Der Name der Runde darf höchstens 30 Zeichen lang sein."),
+});
+const validationSchema = {
+  __type: "VVTypedSchema",
+  async parse(values) {
+    const result = await formSchema.safeParseAsync(values);
+    if (result.success) {
+      return { value: result.data, errors: [] };
+    }
 
-  if (!trimmedName) {
-    nameError.value = true;
-    nameInput.value?.focus();
-    return;
-  }
+    return {
+      errors: result.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        errors: [issue.message],
+      })),
+    };
+  },
+};
 
-  room.createRoom(trimmedName, roundName.value.trim() || "Freitagabend");
-  emit("create");
-}
+const { defineField, errors, handleSubmit } = useForm({
+  validationSchema,
+  initialValues: { name: storedName.value, round: "Freitagabend" },
+});
+const [name, nameAttrs] = defineField("name");
+const [round, roundAttrs] = defineField("round");
+
+const submitRoom = handleSubmit(
+  (values) => {
+    storedName.value = values.name;
+    room.createRoom(values.name, values.round || "Freitagabend");
+    emit("create");
+  },
+  ({ errors: submitErrors }) => {
+    if (submitErrors.name) {
+      nextTick(() => nameInput.value?.focus());
+    }
+  },
+);
 
 onMounted(() => nameInput.value?.focus());
 </script>
@@ -56,10 +91,10 @@ onMounted(() => nameInput.value?.focus());
             </div>
           </div>
         </div>
-        <div class="card formcard">
+        <form class="card formcard" @submit.prevent="submitRoom">
           <h2>Neuen Raum erstellen</h2>
           <p class="small">Dauert keine Minute.</p>
-          <div class="field" :class="{ error: nameError }">
+          <div class="field" :class="{ error: errors.name }">
             <label for="name">Dein Name</label>
             <div class="input">
               <i class="ti ti-user"></i>
@@ -67,34 +102,35 @@ onMounted(() => nameInput.value?.focus());
                 id="name"
                 ref="nameInput"
                 v-model="name"
+                v-bind="nameAttrs"
                 placeholder="z. B. Jonas"
                 autocomplete="off"
-                maxlength="20"
-                @input="nameError = false"
-                @keyup.enter="createRoom"
               />
             </div>
-            <div class="errmsg" v-if="nameError">
-              <i class="ti ti-alert-circle"></i>Bitte gib deinen Namen ein.
+            <div class="errmsg" v-if="errors.name">
+              <i class="ti ti-alert-circle"></i>{{ errors.name }}
             </div>
           </div>
-          <div class="field">
+          <div class="field" :class="{ error: errors.round }">
             <label for="round">Name der Runde</label>
             <div class="input">
               <i class="ti ti-calendar-event"></i>
               <input
                 id="round"
-                v-model="roundName"
+                v-model="round"
+                v-bind="roundAttrs"
                 autocomplete="off"
-                maxlength="30"
               />
             </div>
+            <div class="errmsg" v-if="errors.round">
+              <i class="ti ti-alert-circle"></i>{{ errors.round }}
+            </div>
           </div>
-          <button class="btn primary block" @click="createRoom">
+          <button class="btn primary block" type="submit">
             Raum erstellen<i class="ti ti-arrow-right"></i>
           </button>
           <p class="small mt-4 mb-0 text-center text-sm text-muted">Kein Account nötig.</p>
-        </div>
+        </form>
       </div>
     </div>
     <footer class="site-foot">
