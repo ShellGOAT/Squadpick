@@ -1,5 +1,5 @@
 <script setup>
-import { avatarClass, initial } from "../store.js";
+import { avatarClass, initial } from "../utils.js";
 
 defineProps({
   name: { type: String, default: "" },

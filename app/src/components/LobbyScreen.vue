@@ -1,15 +1,17 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { MAX, MIN, room, showToast } from "../store.js";
+import { useRoomStore } from "../stores/room.js";
+import { useToastStore } from "../stores/toast.js";
 import PersonCard from "./PersonCard.vue";
 
 const emit = defineEmits(["next", "close"]);
 
+const room = useRoomStore();
+const toast = useToastStore();
 const copied = ref(false);
 const joinedFriends = computed(() => room.friends.slice(0, room.joined));
-const count = computed(() => room.joined + 1);
-const ready = computed(() => count.value >= MIN);
-const freeSlots = computed(() => MAX - count.value);
+const ready = computed(() => room.count >= room.MIN);
+const freeSlots = computed(() => room.MAX - room.count);
 
 let joinInterval;
 let copiedTimer;
@@ -18,19 +20,19 @@ async function copyLink() {
   try {
     await navigator.clipboard.writeText("https://squadpick.app/x7k2");
     copied.value = true;
-    showToast("Link kopiert! Schick ihn deinen Freunden.");
+    toast.show("Link kopiert! Schick ihn deinen Freunden.");
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => {
       copied.value = false;
     }, 2000);
   } catch {
-    showToast("Link konnte nicht kopiert werden.", "ti-alert-circle");
+    toast.show("Link konnte nicht kopiert werden.", "ti-alert-circle");
   }
 }
 
 function startQuestions() {
   if (!ready.value) {
-    showToast("Ab 4 Leuten könnt ihr starten. Teile zuerst den Link.", "ti-info-circle");
+    toast.show("Ab 4 Leuten könnt ihr starten. Teile zuerst den Link.", "ti-info-circle");
     return;
   }
 
@@ -64,10 +66,10 @@ onUnmounted(() => {
           <span class="eyebrow"><i class="ti ti-door"></i>Raum x7k2</span>
           <h1 style="margin-top: 16px">{{ room.round }}</h1>
           <p class="lead" v-if="ready">
-            Alle da? Dann starte die Fragen. Bis zu {{ MAX }} Leute können mitmachen.
+            Alle da? Dann starte die Fragen. Bis zu {{ room.MAX }} Leute können mitmachen.
           </p>
           <p class="lead" v-else>
-            Teile den Link mit deinen Freunden. Ab {{ MIN }} Leuten könnt ihr starten.
+            Teile den Link mit deinen Freunden. Ab {{ room.MIN }} Leuten könnt ihr starten.
           </p>
         </div>
       </div>
@@ -91,7 +93,7 @@ onUnmounted(() => {
             </div>
           </div>
           <div class="card" style="margin-top: 24px">
-            <h2>Wer ist dabei? <span class="small" style="font-weight: 500">{{ count }} von {{ MAX }}</span></h2>
+            <h2>Wer ist dabei? <span class="small" style="font-weight: 500">{{ room.count }} von {{ room.MAX }}</span></h2>
             <div class="people">
               <PersonCard :name="room.me" status="Host" host />
               <PersonCard
@@ -114,9 +116,9 @@ onUnmounted(() => {
           <button class="btn primary block" :class="{ waiting: !ready }" @click="startQuestions">
             Fragen starten<i class="ti ti-arrow-right"></i>
           </button>
-          <p class="note" v-if="ready">Ihr seid {{ count }}, ihr könnt starten.</p>
+          <p class="note" v-if="ready">Ihr seid {{ room.count }}, ihr könnt starten.</p>
           <p class="note" v-else>
-            Noch {{ MIN - count }} {{ MIN - count === 1 ? "Person" : "Leute" }} bis zum Start
+            Noch {{ room.MIN - room.count }} {{ room.MIN - room.count === 1 ? "Person" : "Leute" }} bis zum Start
           </p>
           <button class="btn ghost block" style="margin-top: 8px" @click="emit('close')">
             <i class="ti ti-door-exit"></i>Raum schließen

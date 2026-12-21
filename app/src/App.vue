@@ -4,9 +4,11 @@ import AppToast from "./components/AppToast.vue";
 import FragenScreen from "./components/FragenScreen.vue";
 import LobbyScreen from "./components/LobbyScreen.vue";
 import StartScreen from "./components/StartScreen.vue";
-import { initial, room } from "./store.js";
+import { useRoomStore } from "./stores/room.js";
+import { initial } from "./utils.js";
 
 const screen = ref("start");
+const room = useRoomStore();
 const steps = [
   { id: "lobby", n: 1, label: "Lobby" },
   { id: "fragen", n: 2, label: "Fragen" },

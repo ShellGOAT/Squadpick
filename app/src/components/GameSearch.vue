@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onUnmounted, reactive, ref } from "vue";
 import { catalog, cover, findGame, picks, priceText } from "../data.js";
-import { showToast } from "../store.js";
+import { useToastStore } from "../stores/toast.js";
+
+const toast = useToastStore();
 
 const query = ref("");
 const active = ref(-1);
@@ -80,7 +82,7 @@ function addGame(game) {
   picks.push({ name: selectedGame.name, by: "me" });
   query.value = "";
   closeSuggest();
-  showToast(`${selectedGame.name} ist jetzt in der Auswahl.`);
+  toast.show(`${selectedGame.name} ist jetzt in der Auswahl.`);
 }
 
 function focus() {

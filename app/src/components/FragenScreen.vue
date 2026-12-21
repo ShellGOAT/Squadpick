@@ -1,13 +1,17 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
-import { answers, avatarClass, initial, room, showToast } from "../store.js";
+import { useRoomStore } from "../stores/room.js";
+import { useToastStore } from "../stores/toast.js";
 import { cover, findGame, picks, priceText } from "../data.js";
 import GameSearch from "./GameSearch.vue";
 import PersonCard from "./PersonCard.vue";
 import QuestionCard from "./QuestionCard.vue";
+import { avatarClass, initial } from "../utils.js";
 
 const emit = defineEmits(["back", "next"]);
 const search = ref(null);
+const room = useRoomStore();
+const toast = useToastStore();
 
 const modes = [
   {
@@ -42,33 +46,33 @@ const genres = [
 const priceTicks = ["Gratis", "5 €", "10 €", "15 €", "20 €", "Egal"];
 const prices = [0, 5, 10, 15, 20, Infinity];
 const priceLabel = computed(() => {
-  if (answers.priceIndex === 0) return "Nur gratis";
-  if (answers.priceIndex === 5) return "Egal";
-  return `bis ${prices[answers.priceIndex]} €`;
+  if (room.answers.priceIndex === 0) return "Nur gratis";
+  if (room.answers.priceIndex === 5) return "Egal";
+  return `bis ${prices[room.answers.priceIndex]} €`;
 });
 const priceDescription = computed(() => {
-  if (answers.priceIndex === 0) {
+  if (room.answers.priceIndex === 0) {
     return "Du willst nichts ausgeben. Spiele, die du schon hast, gehen trotzdem.";
   }
-  if (answers.priceIndex === 5) return "Der Preis spielt für dich keine Rolle.";
-  return `Spiele über ${prices[answers.priceIndex]} € fallen für dich raus, außer du hast sie schon.`;
+  if (room.answers.priceIndex === 5) return "Der Preis spielt für dich keine Rolle.";
+  return `Spiele über ${prices[room.answers.priceIndex]} € fallen für dich raus, außer du hast sie schon.`;
 });
 const priceBackground = computed(() => {
-  const percent = answers.priceIndex * 20;
+  const percent = room.answers.priceIndex * 20;
   return `linear-gradient(to right, var(--accent) ${percent}%, var(--surface3) ${percent}%)`;
 });
 const rosterCount = computed(
-  () => room.friends.filter((friend) => !room.left.includes(friend)).length + 1,
+  () => room.activeFriends.length + 1,
 );
 const brokenCovers = reactive(new Set());
 
 let leaveTimer;
 
 function chooseGenre(name, value) {
-  if (answers.genres[name] === value) {
-    delete answers.genres[name];
+  if (room.answers.genres[name] === value) {
+    delete room.answers.genres[name];
   } else {
-    answers.genres[name] = value;
+    room.answers.genres[name] = value;
   }
 }
 
@@ -76,7 +80,7 @@ function removePick(pick) {
   const index = picks.indexOf(pick);
   if (index !== -1) {
     picks.splice(index, 1);
-    showToast(`${pick.name} ist raus aus der Auswahl.`);
+    toast.show(`${pick.name} ist raus aus der Auswahl.`);
   }
 }
 
@@ -85,7 +89,7 @@ function focusSearch() {
 }
 
 function genreStatus(name) {
-  return answers.genres[name] || "";
+  return room.answers.genres[name] || "";
 }
 
 function memberStatus(name) {
@@ -94,8 +98,8 @@ function memberStatus(name) {
 
 function leaveRoom() {
   if (room.left.includes("Kai")) return;
-  room.left.push("Kai");
-  showToast("Kai hat den Raum verlassen. Seine Antworten zählen nicht mehr.", "ti-door-exit");
+  room.leave("Kai");
+  toast.show("Kai hat den Raum verlassen. Seine Antworten zählen nicht mehr.", "ti-door-exit");
 }
 
 onMounted(() => {
@@ -128,8 +132,8 @@ onUnmounted(() => {
                   v-for="mode in modes"
                   :key="mode.id"
                   class="opt"
-                  :class="{ on: answers.mode === mode.id }"
-                  @click="answers.mode = mode.id"
+                  :class="{ on: room.answers.mode === mode.id }"
+                  @click="room.answers.mode = mode.id"
                 >
                   <span class="tick"><i class="ti ti-check"></i></span>
                   <i class="ic ti" :class="mode.icon"></i>
@@ -153,14 +157,14 @@ onUnmounted(() => {
                   <strong>{{ genre.name }}</strong>
                   <div class="vote">
                     <button
-                      :class="{ on: answers.genres[genre.name] === 'yes' }"
+                      :class="{ on: room.answers.genres[genre.name] === 'yes' }"
                       aria-label="Ja"
                       @click="chooseGenre(genre.name, 'yes')"
                     >
                       <i class="ti ti-thumb-up"></i>
                     </button>
                     <button
-                      :class="{ on: answers.genres[genre.name] === 'no' }"
+                      :class="{ on: room.answers.genres[genre.name] === 'no' }"
                       aria-label="Nein"
                       @click="chooseGenre(genre.name, 'no')"
                     >
@@ -178,7 +182,7 @@ onUnmounted(() => {
                 <p class="price">{{ priceLabel }}</p>
                 <p class="price-sub">{{ priceDescription }}</p>
                 <input
-                  v-model.number="answers.priceIndex"
+                  v-model.number="room.answers.priceIndex"
                   type="range"
                   min="0"
                   max="5"
@@ -190,8 +194,8 @@ onUnmounted(() => {
                   <span
                     v-for="(tick, index) in priceTicks"
                     :key="tick"
-                    :class="{ on: answers.priceIndex === index }"
-                    @click="answers.priceIndex = index"
+                    :class="{ on: room.answers.priceIndex === index }"
+                    @click="room.answers.priceIndex = index"
                   >
                     {{ tick }}
                   </span>

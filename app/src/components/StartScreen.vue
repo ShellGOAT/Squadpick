@@ -1,8 +1,9 @@
 <script setup>
 import { onMounted, ref } from "vue";
-import { room } from "../store.js";
+import { useRoomStore } from "../stores/room.js";
 
 const emit = defineEmits(["create"]);
+const room = useRoomStore();
 
 const name = ref("");
 const roundName = ref("Freitagabend");
@@ -18,10 +19,7 @@ function createRoom() {
     return;
   }
 
-  room.me = trimmedName;
-  room.round = roundName.value.trim() || "Freitagabend";
-  room.joined = 0;
-  room.left = [];
+  room.createRoom(trimmedName, roundName.value.trim() || "Freitagabend");
   emit("create");
 }
 
