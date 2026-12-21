@@ -1,0 +1,10 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-accent: #c2f542;
+  --color-surface: #15171d;
+  --color-muted: #959cab;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+}

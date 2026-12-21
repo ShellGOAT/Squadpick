@@ -105,7 +105,7 @@ defineExpose({ focus });
     <label for="gameInput">Spiel auf Steam suchen</label>
     <div class="addrow">
       <div class="input">
-        <i class="ti ti-search"></i>
+        <i class="ti ti-search text-muted"></i>
         <input
           id="gameInput"
           ref="input"

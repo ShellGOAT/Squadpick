@@ -58,7 +58,7 @@ onMounted(() => {
       <div class="pagehead">
         <div>
           <span class="eyebrow"><i class="ti ti-door"></i>Raum x7k2</span>
-          <h1 style="margin-top: 16px">{{ room.round }}</h1>
+          <h1 class="mt-4">{{ room.round }}</h1>
           <p class="lead" v-if="ready">
             Alle da? Dann starte die Fragen. Bis zu {{ room.MAX }} Leute können mitmachen.
           </p>
@@ -71,7 +71,7 @@ onMounted(() => {
         <div>
           <div class="card">
             <h2>Freunde einladen</h2>
-            <p class="small" style="margin: 0">
+            <p class="small m-0">
               Schick den Link in euren Discord oder per Nachricht. Wer ihn öffnet, ist sofort im
               Raum.
             </p>
@@ -86,8 +86,8 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <div class="card" style="margin-top: 24px">
-            <h2>Wer ist dabei? <span class="small" style="font-weight: 500">{{ room.count }} von {{ room.MAX }}</span></h2>
+          <div class="card mt-6">
+            <h2>Wer ist dabei? <span class="small font-medium">{{ room.count }} von {{ room.MAX }}</span></h2>
             <div class="people">
               <PersonCard :name="room.me" status="Host" host />
               <PersonCard
@@ -114,7 +114,7 @@ onMounted(() => {
           <p class="note" v-else>
             Noch {{ room.MIN - room.count }} {{ room.MIN - room.count === 1 ? "Person" : "Leute" }} bis zum Start
           </p>
-          <button class="btn ghost block" style="margin-top: 8px" @click="emit('close')">
+          <button class="btn ghost block mt-2" @click="emit('close')">
             <i class="ti ti-door-exit"></i>Raum schließen
           </button>
         </div>

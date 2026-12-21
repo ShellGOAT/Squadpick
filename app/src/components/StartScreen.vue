@@ -93,7 +93,7 @@ onMounted(() => nameInput.value?.focus());
           <button class="btn primary block" @click="createRoom">
             Raum erstellen<i class="ti ti-arrow-right"></i>
           </button>
-          <p class="small" style="margin: 16px 0 0; text-align: center">Kein Account nötig.</p>
+          <p class="small mt-4 mb-0 text-center text-sm text-muted">Kein Account nötig.</p>
         </div>
       </div>
     </div>

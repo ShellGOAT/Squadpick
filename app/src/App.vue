@@ -25,10 +25,7 @@ const currentStep = computed(() =>
     <a class="brand" href="#start" @click.prevent="screen = 'start'">
       <span class="mark"><i class="ti ti-device-gamepad-2"></i></span>SquadPick
     </a>
-    <div
-      class="steps"
-      :style="{ visibility: currentStep ? 'visible' : 'hidden' }"
-    >
+    <div class="steps" :class="currentStep ? 'visible' : 'invisible'">
       <template v-for="s in steps" :key="s.id">
         <span :class="{ done: s.n < currentStep, now: s.n === currentStep }">
           <b>{{ s.n }}</b>{{ s.label }}

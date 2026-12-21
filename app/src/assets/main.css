@@ -1,4 +1,5 @@
 
+@layer components {
   :root {
     --bg: #0d0e12; --surface: #15171d; --surface2: #1c1f27; --surface3: #262a35;
     --line: #2f3441; --line2: #22262f; --hover: #3b4152;
@@ -285,3 +286,4 @@
     .steps { display: none; }
     .hero h1 { font-size: 54px; }
   }
+}

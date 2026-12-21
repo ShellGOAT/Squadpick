@@ -263,7 +263,7 @@ onMounted(() => {
         </div>
         <aside class="card flat side roster-card sticky">
           <h2>{{ room.round }}</h2>
-          <p class="small" style="margin: 0">Raum x7k2 · {{ rosterCount }} Leute</p>
+          <p class="small m-0">Raum x7k2 · {{ rosterCount }} Leute</p>
           <ul class="roster">
             <li>
               <span class="avatar sm me">{{ initial(room.me) }}</span>
@@ -283,7 +283,7 @@ onMounted(() => {
               </span>
             </li>
           </ul>
-          <p class="small" style="margin: 20px 0 0">
+          <p class="small mt-5 mb-0">
             <template v-if="room.left.length">
               {{ room.left.join(", ") }} ist raus, seine Antworten zählen nicht mehr.
             </template>
