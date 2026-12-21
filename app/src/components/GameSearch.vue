@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onUnmounted, reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import { catalog, cover, findGame, picks, priceText } from "../data.js";
+import { useTimer } from "../composables/useTimer.js";
 import { useToastStore } from "../stores/toast.js";
 
 const toast = useToastStore();
@@ -11,6 +12,7 @@ const error = ref("");
 const open = ref(false);
 const input = ref(null);
 const brokenCovers = reactive(new Set());
+const blurTimer = useTimer();
 
 const hits = computed(() => {
   const search = query.value.trim().toLowerCase();
@@ -18,8 +20,6 @@ const hits = computed(() => {
     ? []
     : catalog.filter((game) => game.name.toLowerCase().includes(search)).slice(0, 5);
 });
-
-let blurTimer;
 
 function closeSuggest() {
   open.value = false;
@@ -90,16 +90,12 @@ function focus() {
 }
 
 function handleBlur() {
-  blurTimer = setTimeout(closeSuggest, 100);
+  blurTimer.after(100, closeSuggest);
 }
 
 function handleFocus() {
-  clearTimeout(blurTimer);
+  blurTimer.clear();
 }
-
-onUnmounted(() => {
-  clearTimeout(blurTimer);
-});
 
 defineExpose({ focus });
 </script>

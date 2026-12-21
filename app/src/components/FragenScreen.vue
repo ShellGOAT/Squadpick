@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
+import { useTimer } from "../composables/useTimer.js";
 import { useRoomStore } from "../stores/room.js";
 import { useToastStore } from "../stores/toast.js";
 import { cover, findGame, picks, priceText } from "../data.js";
@@ -65,8 +66,7 @@ const rosterCount = computed(
   () => room.activeFriends.length + 1,
 );
 const brokenCovers = reactive(new Set());
-
-let leaveTimer;
+const leaveTimer = useTimer();
 
 function chooseGenre(name, value) {
   if (room.answers.genres[name] === value) {
@@ -99,17 +99,22 @@ function memberStatus(name) {
 function leaveRoom() {
   if (room.left.includes("Kai")) return;
   room.leave("Kai");
-  toast.show("Kai hat den Raum verlassen. Seine Antworten zählen nicht mehr.", "ti-door-exit");
 }
+
+watch(
+  () => room.left.length,
+  (now, before) => {
+    if (now > before) {
+      const name = room.left[now - 1];
+      toast.show(`${name} hat den Raum verlassen. Seine Antworten zählen nicht mehr.`, "ti-door-exit");
+    }
+  },
+);
 
 onMounted(() => {
   if (!room.left.includes("Kai")) {
-    leaveTimer = setTimeout(leaveRoom, 6000);
+    leaveTimer.after(6000, leaveRoom);
   }
-});
-
-onUnmounted(() => {
-  clearTimeout(leaveTimer);
 });
 </script>
 

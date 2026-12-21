@@ -1,11 +1,12 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import { useStorage } from "@vueuse/core";
 import { useRoomStore } from "../stores/room.js";
 
 const emit = defineEmits(["create"]);
 const room = useRoomStore();
 
-const name = ref("");
+const name = useStorage("squadpick-name", "");
 const roundName = ref("Freitagabend");
 const nameError = ref(false);
 const nameInput = ref(null);

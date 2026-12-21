@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted } from "vue";
+import { useClipboard } from "@vueuse/core";
+import { useTimer } from "../composables/useTimer.js";
 import { useRoomStore } from "../stores/room.js";
 import { useToastStore } from "../stores/toast.js";
 import PersonCard from "./PersonCard.vue";
@@ -8,23 +10,21 @@ const emit = defineEmits(["next", "close"]);
 
 const room = useRoomStore();
 const toast = useToastStore();
-const copied = ref(false);
+const { copy, copied, isSupported } = useClipboard({ copiedDuring: 2000 });
+const joinTimer = useTimer();
 const joinedFriends = computed(() => room.friends.slice(0, room.joined));
 const ready = computed(() => room.count >= room.MIN);
 const freeSlots = computed(() => room.MAX - room.count);
 
-let joinInterval;
-let copiedTimer;
-
 async function copyLink() {
+  if (!isSupported.value) {
+    toast.show("Link konnte nicht kopiert werden.", "ti-alert-circle");
+    return;
+  }
+
   try {
-    await navigator.clipboard.writeText("https://squadpick.app/x7k2");
-    copied.value = true;
+    await copy("https://squadpick.app/x7k2");
     toast.show("Link kopiert! Schick ihn deinen Freunden.");
-    clearTimeout(copiedTimer);
-    copiedTimer = setTimeout(() => {
-      copied.value = false;
-    }, 2000);
   } catch {
     toast.show("Link konnte nicht kopiert werden.", "ti-alert-circle");
   }
@@ -40,21 +40,15 @@ function startQuestions() {
 }
 
 onMounted(() => {
-  joinInterval = setInterval(() => {
+  joinTimer.every(1500, () => {
     if (room.joined < room.friends.length) {
       room.joined++;
     }
 
     if (room.joined >= room.friends.length) {
-      clearInterval(joinInterval);
-      joinInterval = undefined;
+      joinTimer.clear();
     }
-  }, 1500);
-});
-
-onUnmounted(() => {
-  clearInterval(joinInterval);
-  clearTimeout(copiedTimer);
+  });
 });
 </script>
 
