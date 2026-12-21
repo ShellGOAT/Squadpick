@@ -2,6 +2,10 @@ import { ref } from "vue";
 import { defineStore } from "pinia";
 import { canReject } from "../logic/voting.js";
 
+/**
+ * Speichert Spiele und eigene Stimmen für AbstimmenScreen und ErgebnisScreen.
+ * @returns {import('pinia').StoreGeneric} Abstimmungs-Store.
+ */
 export const useVoteStore = defineStore("vote", () => {
   const games = ref([
     {
@@ -51,20 +55,34 @@ export const useVoteStore = defineStore("vote", () => {
     },
   ]);
 
+  /**
+   * Schaltet die eigene Dafür-Stimme um.
+   * @param {{ myVote: string }} game Spiel aus der Abstimmung.
+   */
   function vote(game) {
     game.myVote = game.myVote === "yes" ? "" : "yes";
   }
 
+  /**
+   * Erlaubt nur ein Veto, damit nicht mehrere Vorschläge blockiert werden.
+   * @param {{ myVote: string }} game Spiel aus der Abstimmung.
+   * @returns {boolean} Ob die Ablehnung geändert wurde.
+   */
   function reject(game) {
     if (!canReject(games.value, game)) return false;
     game.myVote = game.myVote === "no" ? "" : "no";
     return true;
   }
 
+  /**
+   * Ändert, ob du das Spiel schon besitzt.
+   * @param {{ own: boolean }} game Spiel aus der Abstimmung.
+   */
   function toggleOwn(game) {
     game.own = !game.own;
   }
 
+  /** Löscht deine Stimmen, damit ein neuer Durchlauf sauber beginnt. */
   function resetVotes() {
     games.value.forEach((game) => {
       game.myVote = "";

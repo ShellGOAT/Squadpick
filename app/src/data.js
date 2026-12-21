@@ -1,5 +1,14 @@
 import { reactive } from "vue";
 
+/**
+ * @typedef {object} CatalogGame
+ * @property {string} name Spielname.
+ * @property {number} app Steam-App-ID.
+ * @property {number} price Preis in Euro.
+ */
+
+// So bleiben Namen und Preise zwischen Suche und Vorschlägen gleich.
+/** @type {CatalogGame[]} */
 export const catalog = [
   { name: "Valheim", app: 892970, price: 9.99 },
   { name: "Stardew Valley", app: 413150, price: 13.99 },
@@ -18,24 +27,45 @@ export const catalog = [
   { name: "Counter-Strike 2", app: 730, price: 0 },
 ];
 
+/**
+ * Erstellt die Steam-URL für ein Cover.
+ * @param {number} app Steam-App-ID.
+ * @returns {string} URL des Covers.
+ */
 export function cover(app) {
   return `https://cdn.cloudflare.steamstatic.com/steam/apps/${app}/header.jpg`;
 }
 
+/**
+ * Formatiert einen Preis mit deutschem Dezimaltrennzeichen.
+ * @param {number} price Preis in Euro.
+ * @returns {string} Formatierter Preis.
+ */
 export function euro(price) {
   return `${price.toFixed(2).replace(".", ",")} €`;
 }
 
+/**
+ * Zeigt kostenlose Spiele ohne Preisangabe an.
+ * @param {number} price Preis in Euro.
+ * @returns {string} Preis oder „Gratis“.
+ */
 export function priceText(price) {
   return price === 0 ? "Gratis" : euro(price);
 }
 
+// Suchfeld und Vorschlagsliste sollen immer denselben Stand zeigen.
 export const picks = reactive([
   { name: "Valheim", by: "me" },
   { name: "Stardew Valley", by: "Lena" },
   { name: "Lethal Company", by: "Max" },
 ]);
 
+/**
+ * Sucht ein Spiel unabhängig von Groß- und Kleinschreibung.
+ * @param {string} name Gesuchter Spielname.
+ * @returns {CatalogGame | undefined} Gefundenes Spiel oder nichts.
+ */
 export function findGame(name) {
   return catalog.find((game) => game.name.toLowerCase() === name.toLowerCase());
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { budgetLimit, canReject, fitsMe, ranking, tally } from "./voting.js";
 
 const games = [
+  // Dieselben Spiele wie im Prototyp halten die Tests bei echten Beispielen.
   {
     name: "Valheim",
     genre: "Survival",

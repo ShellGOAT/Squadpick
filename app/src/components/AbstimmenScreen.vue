@@ -15,6 +15,7 @@ const vote = useVoteStore();
 const total = computed(() => room.activeFriends.length + 1);
 const cards = computed(() =>
   vote.games.map((game) => {
+    // Ausgetretene Freunde zählen bei Passung und Begründung nicht mehr mit.
     const friends = room.activeFriends;
     const mine = fitsMe(game, room.answers);
     const whyNot = friends

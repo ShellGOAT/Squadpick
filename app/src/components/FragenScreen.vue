@@ -113,6 +113,7 @@ watch(
 
 onMounted(() => {
   if (!room.left.includes("Kai")) {
+    // Der kurze Timer zeigt, wie die Runde auf einen Austritt reagiert.
     leaveTimer.after(6000, leaveRoom);
   }
 });

@@ -10,6 +10,7 @@ const emit = defineEmits(["create"]);
 const room = useRoomStore();
 const vote = useVoteStore();
 
+// Der Name bleibt für den nächsten Besuch schon im Feld stehen.
 const storedName = useStorage("squadpick-name", "");
 const nameInput = ref(null);
 

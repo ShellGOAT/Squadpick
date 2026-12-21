@@ -90,6 +90,7 @@ function focus() {
 }
 
 function handleBlur() {
+  // Die kurze Pause lässt einen Klick auf einen Treffer erst fertig werden.
   blurTimer.after(100, closeSuggest);
 }
 
@@ -135,6 +136,7 @@ defineExpose({ focus });
         aria-label="Treffer auf Steam"
       >
         <li v-for="(hit, index) in hits" :key="hit.name" role="option">
+          <!-- Sonst schließt blur die Liste, bevor der Klick ankommt. -->
           <button
             type="button"
             :class="{ act: active === index }"

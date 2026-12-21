@@ -40,6 +40,7 @@ function startQuestions() {
 }
 
 onMounted(() => {
+  // Ohne Backend simuliert der Timer, dass Freunde den Link öffnen.
   joinTimer.every(1500, () => {
     if (room.joined < room.friends.length) {
       room.joined++;
