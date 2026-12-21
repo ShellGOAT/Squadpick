@@ -22,6 +22,8 @@ const formSchema = z.object({
     .trim()
     .max(30, "Der Name der Runde darf höchstens 30 Zeichen lang sein."),
 });
+// Eigener kleiner Adapter: @vee-validate/zod unterstützt nur Zod 3,
+// Zod 3 hat aber eine Sicherheitslücke (npm audit). Deshalb Zod 4 + diese Brücke.
 const validationSchema = {
   __type: "VVTypedSchema",
   async parse(values) {
